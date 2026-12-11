@@ -51,6 +51,7 @@ if st.button("تحقق"):
         else:
             st.error(f"⚠️ أسلوبه أقرب لمصادر غير موثوقة، بنسبة ثقة {(1-p_ok)*100:.1f}%")
         st.progress(p_ok)
+        st.caption(f"احتمال التصنيف المقابل: {(1-p_ok)*100:.1f}%")
 
         st.subheader("مؤشرات الأسلوب")
         ind = style_indicators(text)
