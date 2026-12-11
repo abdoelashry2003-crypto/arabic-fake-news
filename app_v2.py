@@ -61,7 +61,7 @@ if st.button("تحقق"):
         tok, model = load()
         enc = tok(c, truncation=True, max_length=256, return_tensors="pt")
         with torch.no_grad():
-            probs = torch.softmax(model(**enc).logits, dim=1)[0]
+        probs = torch.softmax(model(**enc).logits, dim=1)[0]
         p_ok = float(probs[1])
 
 if p_ok >= 0.5:
