@@ -59,9 +59,9 @@ else:
     st.progress(p_ok)
     st.caption(f"نسبة الثقة المقابلة: {100 - confidence:.1f}%")
 
-        st.subheader("مؤشرات الأسلوب")
-        ind = style_indicators(text)
-        st.table(pd.DataFrame(ind.items(), columns=["المؤشر", "القيمة"]))
-        st.caption("هذه المؤشرات توضيحية فقط، ولا تفسّر قرار الموديل بدقة.")
+    st.subheader("مؤشرات الأسلوب")
+    ind = style_indicators(text)
+    st.table(pd.DataFrame(ind.items(), columns=["المؤشر", "القيمة"]))
+    st.caption("هذه المؤشرات توضيحية فقط، ولا تفسّر قرار الموديل بدقة.")
 
-        st.caption("النتيجة تقدير آلي مبني على أسلوب كتابة الخبر، وليست حكمًا نهائيًا. تحقق دائمًا من المصدر.")
+    st.caption("النتيجة تقدير آلي مبني على أسلوب كتابة الخبر، وليست حكمًا نهائيًا. تحقق دائمًا من المصدر.")
