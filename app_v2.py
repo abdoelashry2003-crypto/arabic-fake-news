@@ -53,29 +53,35 @@ with col2:
         )
 
 text = st.text_area("نص الخبر", height=220, key="news_text")
+
 if st.button("تحقق"):
     c = clean(text)
+
     if len(c) < 30:
         st.warning("النص قصير جدًا، الصق خبر كامل.")
+
     else:
         tok, model = load()
         enc = tok(c, truncation=True, max_length=256, return_tensors="pt")
+
         with torch.no_grad():
-        probs = torch.softmax(model(**enc).logits, dim=1)[0]
+            probs = torch.softmax(model(**enc).logits, dim=1)[0]
+
         p_ok = float(probs[1])
 
-if p_ok >= 0.5:
-    confidence = p_ok * 100
-    st.success(f"✅ أسلوب المصدر أقرب إلى مصادر موثوقة — {p_ok*100:.1f}%")
-    st.progress(p_ok)st.caption(f"احتمالية أن يكون المصدر أقرب لمصادر موثوقة: {p_ok*100:.1f}%")
+        if p_ok >= 0.5:
+            confidence = p_ok * 100
+            st.success(f"✅ أسلوب المصدر أقرب إلى مصادر موثوقة — {confidence:.1f}%")
+        else:
+            confidence = (1 - p_ok) * 100
+            st.error(f"⚠️ أسلوب المصدر أقرب إلى مصادر غير موثوقة — {confidence:.1f}%")
 
-else:
-    confidence = (1 - p_ok) * 100
-    st.error(f"⚠️ أسلوب المصدر أقرب إلى مصادر غير موثوقة — {(1-p_ok)*100:.1f}%")
-    st.progress(p_ok)st.caption(f"احتمالية أن يكون المصدر أقرب لمصادر موثوقة: {p_ok*100:.1f}%")
-    st.subheader("مؤشرات الأسلوب")
-    ind = style_indicators(text)
-    st.table(pd.DataFrame(ind.items(), columns=["المؤشر", "القيمة"]))
-    st.caption("هذه المؤشرات توضيحية فقط، ولا تفسّر قرار الموديل بدقة.")
+        st.progress(p_ok)
+        st.caption(f"احتمالية أن يكون المصدر أقرب لمصادر موثوقة: {p_ok*100:.1f}%")
 
-    st.caption("النتيجة تقدير آلي مبني على أسلوب كتابة الخبر، وليست حكمًا نهائيًا. تحقق دائمًا من المصدر.")
+        st.subheader("مؤشرات الأسلوب")
+        ind = style_indicators(text)
+        st.table(pd.DataFrame(ind.items(), columns=["المؤشر", "القيمة"]))
+        st.caption("هذه المؤشرات توضيحية فقط، ولا تفسّر قرار الموديل بدقة.")
+
+        st.caption("النتيجة تقدير آلي مبني على أسلوب كتابة الخبر، وليست حكمًا نهائيًا. تحقق دائمًا من المصدر.")
