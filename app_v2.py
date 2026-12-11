@@ -71,11 +71,10 @@ if st.button("تحقق"):
 
         if p_ok >= 0.5:
             confidence = p_ok * 100
-            st.success(f"✅ أسلوب المصدر أقرب إلى مصادر موثوقة — \u2066{confidence:.1f}%\u2069")
+            st.success(f"✅ \u2066{confidence:.1f}%\u2069: أسلوب المصدر أقرب إلى مصادر موثوقة")
         else:
             confidence = (1 - p_ok) * 100
-            st.error(f"⚠️ أسلوب المصدر أقرب إلى مصادر غير موثوقة — \u2066{confidence:.1f}%\u2069")
-
+            st.error(f"⚠️ \u2066{confidence:.1f}%\u2069: أسلوب المصدر أقرب إلى مصادر غير موثوقة")
         st.progress(p_ok)
         st.caption(f"احتمالية أن يكون المصدر أقرب لمصادر موثوقة: \u2066{p_ok*100:.1f}%\u2069")
 
