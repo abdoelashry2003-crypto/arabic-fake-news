@@ -67,14 +67,12 @@ if st.button("تحقق"):
 if p_ok >= 0.5:
     confidence = p_ok * 100
     st.success(f"✅ أسلوب المصدر أقرب إلى مصادر موثوقة — {p_ok*100:.1f}%")
-    st.progress(p_ok)
-st.caption(f"احتمالية أن يكون المصدر أقرب لمصادر موثوقة: {p_ok*100:.1f}%")
+    st.progress(p_ok)st.caption(f"احتمالية أن يكون المصدر أقرب لمصادر موثوقة: {p_ok*100:.1f}%")
 
 else:
     confidence = (1 - p_ok) * 100
     st.error(f"⚠️ أسلوب المصدر أقرب إلى مصادر غير موثوقة — {(1-p_ok)*100:.1f}%")
-    st.progress(p_ok)
-st.caption(f"احتمالية أن يكون المصدر أقرب لمصادر موثوقة: {p_ok*100:.1f}%")
+    st.progress(p_ok)st.caption(f"احتمالية أن يكون المصدر أقرب لمصادر موثوقة: {p_ok*100:.1f}%")
     st.subheader("مؤشرات الأسلوب")
     ind = style_indicators(text)
     st.table(pd.DataFrame(ind.items(), columns=["المؤشر", "القيمة"]))
