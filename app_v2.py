@@ -46,12 +46,18 @@ if st.button("تحقق"):
         with torch.no_grad():
             probs = torch.softmax(model(**enc).logits, dim=1)[0]
         p_ok = float(probs[1])
-        if p_ok >= 0.5:
-            st.success(f"✅ أسلوبه أقرب لمصادر موثوقة، بنسبة ثقة {p_ok*100:.1f}%")
-        else:
-            st.error(f"⚠️ أسلوبه أقرب لمصادر غير موثوقة، بنسبة ثقة {(1-p_ok)*100:.1f}%")
-        st.progress(p_ok)
-        st.caption(f"احتمال التصنيف الموثوق: {(1-p_ok)*100:.1f}%")
+
+if p_ok >= 0.5:
+    confidence = p_ok * 100
+    st.success(f"✅ أسلوبه أقرب لمصادر موثوقة، بنسبة ثقة {confidence:.1f}%")
+    st.progress(p_ok)
+    st.caption(f"نسبة الثقة: {confidence:.1f}%")
+
+else:
+    confidence = (1 - p_ok) * 100
+    st.error(f"⚠️ أسلوبه أقرب لمصادر غير موثوقة، بنسبة ثقة {confidence:.1f}%")
+    st.progress(p_ok)
+    st.caption(f"نسبة الثقة المقابلة: {100 - confidence:.1f}%")
 
         st.subheader("مؤشرات الأسلوب")
         ind = style_indicators(text)
