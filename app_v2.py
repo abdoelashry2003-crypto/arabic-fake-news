@@ -82,6 +82,13 @@ if st.button("تحقق"):
         st.subheader("مؤشرات الأسلوب")
         ind = style_indicators(text)
         st.table(pd.DataFrame(ind.items(), columns=["المؤشر", "القيمة"]))
-        st.caption("هذه المؤشرات توضيحية فقط، ولا تفسّر قرار الموديل بدقة.")
-
+        st.markdown(
+    f"""
+    <div dir="rtl" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+        <span>احتمالية أن يكون المصدر أقرب لمصادر موثوقة</span>
+        <span dir="ltr" style="font-weight: bold; white-space: nowrap;">{p_ok*100:.1f}%</span>
+    </div>
+    """,
+    unsafe_allow_html=True
+)
         st.caption("النتيجة تقدير آلي مبني على أسلوب كتابة الخبر، وليست حكمًا نهائيًا. تحقق دائمًا من المصدر.")
