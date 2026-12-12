@@ -121,14 +121,13 @@ st.session_state["history"].append({
     "النسبة": f"{confidence:.1f}%"
 })
         st.progress(p_ok)
-        st.caption(f"\u2066{p_ok*100:.1f}%\u2069 : احتمالية أن يكون المصدر أقرب لمصادر موثوقة")
+st.caption(f"\u2066{p_ok*100:.1f}%\u2069 : احتمالية أن يكون المصدر أقرب لمصادر موثوقة")
 
-        st.subheader("مؤشرات الأسلوب")
+st.subheader("مؤشرات الأسلوب")
 
-        ind = style_indicators(text)
-        st.table(pd.DataFrame(ind.items(), columns=["المؤشر", "القيمة"]))
-        st.caption("النتيجة تقدير آلي مبني على أسلوب كتابة الخبر، وليست حكمًا نهائيًا. تحقق دائمًا من المصدر.")
-
+ind = style_indicators(text)
+st.table(pd.DataFrame(ind.items(), columns=["المؤشر", "القيمة"]))
+st.caption("النتيجة تقدير آلي مبني على أسلوب كتابة الخبر، وليست حكمًا نهائيًا. تحقق دائمًا من المصدر.")
 
 st.divider()
 with st.expander("عن المشروع وحدوده"):
