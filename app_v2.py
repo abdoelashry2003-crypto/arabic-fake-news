@@ -115,3 +115,21 @@ with st.expander("عن المشروع وحدوده"):
     )
     st.table(results)
     st.caption("التقسيم بحسب الموقع هو الأقرب لأداء النظام على مصادر جديدة.")
+    st.divider()
+st.subheader("📋 سجل عمليات الفحص")
+
+if st.session_state["history"]:
+    history_df = pd.DataFrame(st.session_state["history"])
+
+    st.dataframe(history_df, use_container_width=True)
+
+    csv = history_df.to_csv(index=False).encode("utf-8-sig")
+
+    st.download_button(
+        label="📥 تحميل سجل الفحص CSV",
+        data=csv,
+        file_name="news_check_history.csv",
+        mime="text/csv"
+    )
+else:
+    st.info("لا توجد عمليات فحص حتى الآن.")
