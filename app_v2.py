@@ -63,12 +63,11 @@ st.write("الصق نص الخبر، وهيقولك هل أسلوبه أقرب �
 col1, col2 = st.columns(2)
 
 with col1:
-if st.button("📰 خبر رسمي"):
-    st.session_state["news_text"] = random.choice(formal_news)
+    if st.button("📰 خبر رسمي"):
+        st.session_state["news_text"] = random.choice(formal_news)
 
 with col2:
-    with col2:
-if st.button("🚨 خبر مثير"):
+    if st.button("🚨 خبر مثير"):
         st.session_state["news_text"] = random.choice(sensational_news)
 if "history" not in st.session_state:
     st.session_state["history"] = []
