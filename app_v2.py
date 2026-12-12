@@ -1,5 +1,6 @@
-
 import random
+import os
+import joblib
 from supabase import create_client
 import re
 import torch
@@ -56,6 +57,12 @@ def load():
     model = AutoModelForSequenceClassification.from_pretrained(MP)
     model.eval()
     return tok, model
+    
+
+@st.cache_resource
+def load_tfidf():
+    path = os.path.join(os.path.dirname(__file__), "tfidf_logreg.joblib")
+    return joblib.load(path)
 
 
 def clean(t):
@@ -112,7 +119,11 @@ if st.button("تحقق"):
             probs = torch.softmax(model(**enc).logits, dim=1)[0]
 
         p_ok = float(probs[1])
-
+        try:
+            tf = load_tfidf()
+            p_tf = float(tf["clf"].predict_proba(tf["vec"].transform([c]))[0][1])
+        except Exception:
+            p_tf = None
         if p_ok >= 0.5:
             confidence = p_ok * 100
             result = "موثوق"
@@ -145,7 +156,18 @@ if st.button("تحقق"):
         st.caption(
             f"\u2066{p_ok*100:.1f}%\u2069 : احتمالية أن يكون المصدر أقرب لمصادر موثوقة"
         )
-
+                if p_tf is not None:
+            st.subheader("مقارنة الموديلين")
+            cmp_df = pd.DataFrame(
+                [
+                    ["AraBERT", "موثوق" if p_ok >= 0.5 else "غير موثوق", f"\u2066{max(p_ok, 1 - p_ok) * 100:.1f}%\u2069"],
+                    ["TF-IDF + LogReg", "موثوق" if p_tf >= 0.5 else "غير موثوق", f"\u2066{max(p_tf, 1 - p_tf) * 100:.1f}%\u2069"],
+                ],
+                columns=["الموديل", "التصنيف", "النسبة"],
+            )
+            st.table(cmp_df)
+            if (p_ok >= 0.5) != (p_tf >= 0.5):
+                st.info("الموديلين اختلفوا في التصنيف، وده طبيعي لأن دقة كل واحد على مصادر جديدة حوالي 59% و63% فقط.")
         st.subheader("مؤشرات الأسلوب")
 
         ind = style_indicators(text)
