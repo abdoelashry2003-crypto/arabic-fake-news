@@ -1,4 +1,5 @@
 import random
+from supabase import create_client
 import re
 import torch
 import pandas as pd
