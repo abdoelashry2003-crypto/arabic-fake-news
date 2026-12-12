@@ -211,25 +211,36 @@ response = (
 )
 
 if response.data:
-    history_df = pd.DataFrame(response.data)
+    for r in response.data:
+        c1, c2, c3, c4, c5 = st.columns([3, 6, 2, 2, 1])
+        c1.write(str(r["created_at"])[:19].replace("T", " "))
+        c2.write(r["news_text"][:120])
+        c3.write(r["classification"])
+        c4.write(f"{r['confidence']:.1f}%")
 
-    history_df = history_df.rename(columns={
+        if c5.button("🗑️", key=f"del_{r['id']}"):
+            deleted = (
+                supabase.table("scan_history")
+                .delete()
+                .eq("id", r["id"])
+                .execute()
+            )
+            if deleted.data:
+                st.rerun()
+            else:
+                st.error("الحذف ما اشتغلش، راجع صلاحيات Supabase (الخطوة 2).")
+
+    history_df = pd.DataFrame(response.data).rename(columns={
         "created_at": "التاريخ والوقت",
         "news_text": "نص الخبر",
         "classification": "التصنيف",
         "confidence": "النسبة"
     })
+    history_df["النسبة"] = history_df["النسبة"].apply(lambda x: f"{x:.1f}%")
 
-    history_df["النسبة"] = history_df["النسبة"].apply(
-        lambda x: f"{x:.1f}%"
-    )
-
-    st.dataframe(
-        history_df[["التاريخ والوقت", "نص الخبر", "التصنيف", "النسبة"]],
-        use_container_width=True
-    )
-
-    csv = history_df.to_csv(index=False).encode("utf-8-sig")
+    csv = history_df[["التاريخ والوقت", "نص الخبر", "التصنيف", "النسبة"]].to_csv(
+        index=False
+    ).encode("utf-8-sig")
 
     st.download_button(
         label="📥 تحميل سجل الفحص CSV",
@@ -240,4 +251,3 @@ if response.data:
 
 else:
     st.info("لا توجد عمليات فحص حتى الآن.")
-
