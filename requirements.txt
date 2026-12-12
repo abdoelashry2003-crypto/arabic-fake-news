@@ -2,3 +2,5 @@ streamlit
 transformers
 torch
 supabase
+scikit-learn
+joblib
