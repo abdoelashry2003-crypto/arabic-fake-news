@@ -156,7 +156,7 @@ if st.button("تحقق"):
         st.caption(
             f"\u2066{p_ok*100:.1f}%\u2069 : احتمالية أن يكون المصدر أقرب لمصادر موثوقة"
         )
-                if p_tf is not None:
+        if p_tf is not None:
             st.subheader("مقارنة الموديلين")
             cmp_df = pd.DataFrame(
                 [
