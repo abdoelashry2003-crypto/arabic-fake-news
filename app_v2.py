@@ -8,6 +8,13 @@ from datetime import datetime
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
 
 MP = "abdullahh2026/arabert-fake-news"
+@st.cache_resource
+def connect_db():
+    url = st.secrets["SUPABASE_URL"]
+    key = st.secrets["SUPABASE_KEY"]
+    return create_client(url, key)
+
+supabase = connect_db()
 formal_news = [
     "أعلنت جهة تعليمية عن فتح باب التسجيل في برامج تدريبية جديدة للطلاب.",
     "بدأت إحدى الجامعات استقبال طلبات الالتحاق بالأنشطة الطلابية للفصل الدراسي الجديد.",
@@ -99,13 +106,20 @@ if st.button("تحقق"):
 
         result = "موثوق" if p_ok >= 0.5 else "غير موثوق"
 
-        st.session_state["history"].append({
-            "التاريخ والوقت": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            "نص الخبر": text,
-            "التصنيف": result,
-            "النسبة": f"{confidence:.1f}%"
-        })
+        scan_data = {
+    "news_text": text,
+    "classification": result,
+    "confidence": confidence
+}
 
+supabase.table("scan_history").insert(scan_data).execute()
+
+st.session_state["history"].append({
+    "التاريخ والوقت": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+    "نص الخبر": text,
+    "التصنيف": result,
+    "النسبة": f"{confidence:.1f}%"
+})
         st.progress(p_ok)
         st.caption(f"\u2066{p_ok*100:.1f}%\u2069 : احتمالية أن يكون المصدر أقرب لمصادر موثوقة")
 
@@ -136,10 +150,31 @@ with st.expander("عن المشروع وحدوده"):
     st.divider()
 st.subheader("📋 سجل عمليات الفحص")
 
-if st.session_state["history"]:
-    history_df = pd.DataFrame(st.session_state["history"])
+response = (
+    supabase.table("scan_history")
+    .select("*")
+    .order("created_at", desc=True)
+    .execute()
+)
 
-    st.dataframe(history_df, use_container_width=True)
+if response.data:
+    history_df = pd.DataFrame(response.data)
+
+    history_df = history_df.rename(columns={
+        "created_at": "التاريخ والوقت",
+        "news_text": "نص الخبر",
+        "classification": "التصنيف",
+        "confidence": "النسبة"
+    })
+
+    history_df["النسبة"] = history_df["النسبة"].apply(
+        lambda x: f"{x:.1f}%"
+    )
+
+    st.dataframe(
+        history_df[["التاريخ والوقت", "نص الخبر", "التصنيف", "النسبة"]],
+        use_container_width=True
+    )
 
     csv = history_df.to_csv(index=False).encode("utf-8-sig")
 
