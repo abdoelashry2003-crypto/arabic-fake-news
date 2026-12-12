@@ -2,6 +2,7 @@ import re
 import torch
 import pandas as pd
 import streamlit as st
+from datetime import datetime
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
 
 MP = "abdullahh2026/arabert-fake-news"
@@ -51,7 +52,8 @@ with col2:
             "وتفاصيل خطيرة يتداولها المستخدمون وسط حالة من الدهشة والتساؤلات. "
             "تابعوا التفاصيل لمعرفة ما حدث."
         )
-
+if "history" not in st.session_state:
+    st.session_state["history"] = []
 text = st.text_area("نص الخبر", height=220, key="news_text")
 
 if st.button("تحقق"):
@@ -75,6 +77,23 @@ if st.button("تحقق"):
         else:
             confidence = (1 - p_ok) * 100
             st.error(f"⚠️ \u2066{confidence:.1f}%\u2069 : أسلوب المصدر أقرب إلى مصادر غير موثوقة بنسبة")
+                if p_ok >= 0.5:
+            confidence = p_ok * 100
+            st.success(f"✅ \u2066{confidence:.1f}%\u2069 : أسلوب المصدر أقرب إلى مصادر موثوقة بنسبة")
+        else:
+            confidence = (1 - p_ok) * 100
+            st.error(f"⚠️ \u2066{confidence:.1f}%\u2069 : أسلوب المصدر أقرب إلى مصادر غير موثوقة بنسبة")
+
+        result = "موثوق" if p_ok >= 0.5 else "غير موثوق"
+
+        st.session_state["history"].append({
+            "التاريخ والوقت": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "نص الخبر": text,
+            "التصنيف": result,
+            "النسبة": f"{confidence:.1f}%"
+        })
+
+        st.progress(p_ok)
         st.progress(p_ok)
         st.caption(f"\u2066{p_ok*100:.1f}%\u2069 : احتمالية أن يكون المصدر أقرب لمصادر موثوقة")
         st.subheader("مؤشرات الأسلوب")
