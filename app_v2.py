@@ -104,26 +104,27 @@ if st.button("تحقق"):
             confidence = (1 - p_ok) * 100
             st.error(f"⚠️ \u2066{confidence:.1f}%\u2069 : أسلوب المصدر أقرب إلى مصادر غير موثوقة بنسبة")
 
-        result = "موثوق" if p_ok >= 0.5 else "غير موثوق"
+                result = "موثوق" if p_ok >= 0.5 else "غير موثوق"
 
         scan_data = {
-    "news_text": text,
-    "classification": result,
-    "confidence": confidence
-}
+            "news_text": text,
+            "classification": result,
+            "confidence": confidence
+        }
 
-supabase.table("scan_history").insert(scan_data).execute()
+        supabase.table("scan_history").insert(scan_data).execute()
 
-st.session_state["history"].append({
-    "التاريخ والوقت": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-    "نص الخبر": text,
-    "التصنيف": result,
-    "النسبة": f"{confidence:.1f}%"
-})
+        st.session_state["history"].append({
+            "التاريخ والوقت": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "نص الخبر": text,
+            "التصنيف": result,
+            "النسبة": f"{confidence:.1f}%"
+        })
+
         st.progress(p_ok)
-st.caption(f"\u2066{p_ok*100:.1f}%\u2069 : احتمالية أن يكون المصدر أقرب لمصادر موثوقة")
+        st.caption(f"\u2066{p_ok*100:.1f}%\u2069 : احتمالية أن يكون المصدر أقرب لمصادر موثوقة")
 
-st.subheader("مؤشرات الأسلوب")
+        st.subheader("مؤشرات الأسلوب")
 
 ind = style_indicators(text)
 st.table(pd.DataFrame(ind.items(), columns=["المؤشر", "القيمة"]))
