@@ -56,6 +56,7 @@ if "history" not in st.session_state:
     st.session_state["history"] = []
 text = st.text_area("نص الخبر", height=220, key="news_text")
 
+
 if st.button("تحقق"):
     c = clean(text)
 
@@ -77,12 +78,6 @@ if st.button("تحقق"):
         else:
             confidence = (1 - p_ok) * 100
             st.error(f"⚠️ \u2066{confidence:.1f}%\u2069 : أسلوب المصدر أقرب إلى مصادر غير موثوقة بنسبة")
-                if p_ok >= 0.5:
-            confidence = p_ok * 100
-            st.success(f"✅ \u2066{confidence:.1f}%\u2069 : أسلوب المصدر أقرب إلى مصادر موثوقة بنسبة")
-        else:
-            confidence = (1 - p_ok) * 100
-            st.error(f"⚠️ \u2066{confidence:.1f}%\u2069 : أسلوب المصدر أقرب إلى مصادر غير موثوقة بنسبة")
 
         result = "موثوق" if p_ok >= 0.5 else "غير موثوق"
 
@@ -94,9 +89,10 @@ if st.button("تحقق"):
         })
 
         st.progress(p_ok)
-        st.progress(p_ok)
         st.caption(f"\u2066{p_ok*100:.1f}%\u2069 : احتمالية أن يكون المصدر أقرب لمصادر موثوقة")
+
         st.subheader("مؤشرات الأسلوب")
+
         ind = style_indicators(text)
         st.table(pd.DataFrame(ind.items(), columns=["المؤشر", "القيمة"]))
         st.caption("النتيجة تقدير آلي مبني على أسلوب كتابة الخبر، وليست حكمًا نهائيًا. تحقق دائمًا من المصدر.")
